@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💕</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cormorant+Garamond:wght@300;400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            overflow: hidden;
+        }
+
+        .sparkles-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.2);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .floating-hearts-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            color: rgba(236, 72, 153, 0.6);
+            animation: float 5s linear infinite;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 1.5rem;
+            max-width: 48rem;
+        }
+
+        .hearts-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: scale(0);
+            animation: scaleIn 1s ease-out 0.5s forwards;
+        }
+
+        .heart {
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .heart:nth-child(1) { animation-delay: 0s; }
+        .heart:nth-child(2) { animation-delay: 0.1s; }
+        .heart:nth-child(3) { animation-delay: 0.2s; }
+
+        .title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.02em;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: slideUp 1s ease-out 2s forwards;
+        }
+
+        .subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.95);
+            line-height: 1.6;
+            text-shadow: 1px 1px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: slideUp 1s ease-out 3.5s forwards;
+        }
+
+        .question-box {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: scale(0.5);
+            animation: scaleIn 1s ease-out 5s forwards;
+        }
+
+        .question-box.hidden {
+            display: none;
+        }
+
+        .question-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-yes {
+            background: linear-gradient(to right, #ec4899, #ef4444);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-no:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .celebration {
+            display: none;
+            background: linear-gradient(to bottom right, #fef08a, #fbcfe8);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 4px solid white;
+            animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .celebration.show {
+            display: block;
+        }
+
+        .celebration-emoji {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .celebration-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: #581c87;
+            margin-bottom: 1rem;
+        }
+
+        .celebration-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: #6b21a8;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .celebration-hearts {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .celebration-heart {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes scaleIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            .subtitle {
+                font-size: 1.5rem;
+            }
+            .question-title {
+                font-size: 2rem;
+            }
+            .celebration-title {
+                font-size: 2.5rem;
+            }
+            .celebration-text {
+                font-size: 1.5rem;
+            }
+            .btn {
+                font-size: 1.25rem;
+                padding: 0.75rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sparkles background -->
+        <div class="sparkles-container" id="sparkles"></div>
+        
+        <!-- Floating hearts -->
+        <div class="floating-hearts-container" id="floatingHearts"></div>
+
+        <!-- Main content -->
+        <div class="content">
+            <!-- Opening hearts -->
+            <div class="hearts-group">
+                <svg class="heart" width="48" height="48" viewBox="0 0 24 24" fill="#f9a8d4" stroke="#f9a8d4">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <svg class="heart" width="64" height="64" viewBox="0 0 24 24" fill="#f87171" stroke="#f87171">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <svg class="heart" width="48" height="48" viewBox="0 0 24 24" fill="#f9a8d4" stroke="#f9a8d4">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </div>
+
+            <!-- Title -->
+            <h1 class="title">Hey Beautiful</h1>
+
+            <!-- Subtitle -->
+            <p class="subtitle">I have something very important to ask you...</p>
+
+            <!-- Question box -->
+            <div class="question-box" id="questionBox">
+                <h2 class="question-title">Will You Be My Valentine? 💝</h2>
+                <div class="buttons">
+                    <button class="btn btn-yes" onclick="handleYes()">
+                        Yes! 💕
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                    <button class="btn btn-no" onclick="handleNo()">
+                        Maybe...
+                    </button>
+                </div>
+            </div>
+
+            <!-- Celebration -->
+            <div class="celebration" id="celebration">
+                <div class="celebration-emoji">🎉💖✨</div>
+                <h2 class="celebration-title">Yayyy! 🥰</h2>
+                <p class="celebration-text">
+                    You just made me the happiest person ever!<br>
+                    Can't wait to spend Valentine's Day with you! 💕
+                </p>
+                <div class="celebration-hearts">
+                    <svg class="celebration-heart" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <svg class="celebration-heart" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" style="animation-delay: 0.1s">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <svg class="celebration-heart" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" style="animation-delay: 0.2s">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <svg class="celebration-heart" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" style="animation-delay: 0.3s">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <svg class="celebration-heart" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" style="animation-delay: 0.4s">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <svg class="celebration-heart" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" style="animation-delay: 0.5s">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <svg class="celebration-heart" width="32" height="32" viewBox="0 0 24 24" fill="#ef4444" style="animation-delay: 0.6s">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create sparkles
+        function createSparkles() {
+            const container = document.getElementById('sparkles');
+            for (let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.innerHTML = '✨';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 3 + 's';
+                sparkle.style.animationDuration = (2 + Math.random() * 2) + 's';
+                sparkle.style.fontSize = (12 + Math.random() * 20) + 'px';
+                container.appendChild(sparkle);
+            }
+        }
+
+        // Create floating hearts
+        function createFloatingHearts() {
+            setTimeout(() => {
+                const container = document.getElementById('floatingHearts');
+                for (let i = 0; i < 15; i++) {
+                    setTimeout(() => {
+                        const heart = document.createElement('div');
+                        heart.className = 'floating-heart';
+                        heart.innerHTML = `<svg width="${20 + Math.random() * 30}" height="${20 + Math.random() * 30}" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>`;
+                        heart.style.left = Math.random() * 100 + '%';
+                        heart.style.animationDuration = (4 + Math.random() * 2) + 's';
+                        container.appendChild(heart);
+                    }, i * 300);
+                }
+            }, 6000);
+        }
+
+        function handleYes() {
+            document.getElementById('questionBox').classList.add('hidden');
+            document.getElementById('celebration').classList.add('show');
+        }
+
+        function handleNo() {
+            alert("Please try clicking 'Yes' instead 💕");
+        }
+
+        // Initialize
+        createSparkles();
+        createFloatingHearts();
+    </script>
+</body>
+</html>
